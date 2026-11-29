@@ -3,6 +3,7 @@ import json,os,sys,hashlib,shutil,html
 B=os.path.dirname(os.path.abspath(__file__))
 repo,host=sys.argv[1],sys.argv[2]
 noindex = host!='pinkclean.kr'
+VERIFY = '<meta name="naver-site-verification" content="23076b0129a79a9f6ad6094be1f1082de9567770">\n' if host=='pinkclean.kr' else ''
 tpl=open(f'{B}/tpl.html').read()
 os.makedirs(f'{repo}/static',exist_ok=True)
 for f in ['clean.css','clean.js']: shutil.copy(f'{B}/{f}',f'{repo}/static/{f}')
@@ -18,6 +19,7 @@ SVC={'ipju':'입주청소','sinchuk':'입주청소','isa':'이사청소','geoju'
 def page(path,v):
     s=tpl
     for k,val in v.items(): s=s.replace('{{'+k+'}}',val)
+    s=s.replace('{{VERIFY}}',VERIFY)
     s=s.replace('{{CSSV}}',CSSV).replace('{{JSV}}',JSV)
     assert '{{' not in s, path
     d=f'{repo}/{path}' if path else repo
