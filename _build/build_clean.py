@@ -28,10 +28,10 @@ R='<meta name="robots" content="noindex">\n' if noindex else ''
 def pc(**k): return json.dumps(k,ensure_ascii=False)
 urls=[]
 page('',dict(TITLE='입주청소 이사청소 거주청소 | 핑크홈클린',DESC='입주청소, 이사청소, 거주청소 전문 핑크홈클린. 창틀, 샷시 레일, 수납장 안쪽, 욕실 배수구까지 직접 청소합니다. 평수와 일정에 맞춰 무료 견적.',
-  ROBOTS=R,CANON=f'https://{host}/',HDR='입주 이사 거주청소',MCLS='',BIG='우리 동네<br>전문 청소<br>브랜드',CAT='입주청소, 이사청소',H1='새 집 들어가기 전,<br>이사 나가기 전 청소는 핑크홈클린',LEAD='창틀, 샷시 레일, 수납장 안쪽, 욕실 배수구까지',AREA='',PC=pc(slug='',label='',short='')))
+  ROBOTS=R,CANON=f'https://{host}/',HDR='입주 이사 거주청소',MCLS='',BIG='',AREA1='우리 동네',CAT='입주청소',H1='새 집 들어가기 전,<br>이사 나가기 전 청소는 핑크홈클린',LEAD='창틀, 샷시 레일, 수납장 안쪽, 욕실 배수구까지',AREA='',PC=pc(slug='',label='',short='')))
 urls.append('')
 for k,(t,big,h1,lead) in CATS.items():
-    page(k,dict(TITLE=f'{t} | 핑크홈클린',DESC=f'{t} 전문 핑크홈클린. {lead} 직접 청소합니다. 평수와 일정에 맞춰 무료 견적.',ROBOTS=R,CANON=f'https://{host}/{k}/',HDR=t,MCLS=f' s-{k}',BIG='우리 동네<br>전문 청소<br>브랜드',CAT=t,H1=h1,LEAD=lead,AREA='',PC=pc(slug='',label='',short='',cat=k)))
+    page(k,dict(TITLE=f'{t} | 핑크홈클린',DESC=f'{t} 전문 핑크홈클린. {lead} 직접 청소합니다. 평수와 일정에 맞춰 무료 견적.',ROBOTS=R,CANON=f'https://{host}/{k}/',HDR=t,MCLS=f' s-{k}',BIG='',AREA1='우리 동네',CAT=SVC[k],H1=h1,LEAD=lead,AREA='',PC=pc(slug='',label='',short='',cat=k)))
     urls.append(k+'/')
 for slug,label,sido,gu,gshort in rows:
     sub='/' in slug
@@ -41,7 +41,7 @@ for slug,label,sido,gu,gshort in rows:
     full=f'{gu} {label}' if (sub and gu and gu!=label) else short
     e=html.escape
     page(slug,dict(TITLE=e(f'{full} 입주청소 이사청소 | 핑크홈클린'),DESC=e(f'{full} 입주청소, 이사청소, 거주청소 핑크홈클린. 창틀, 샷시 레일, 수납장 안쪽까지 직접 청소합니다. 평수와 일정에 맞춰 무료 견적.'),
-      ROBOTS=R,CANON=f'https://{host}/{slug}/',HDR=e(f'{short} 입주 이사청소'),MCLS='',BIG=e(short)+'<br>전문 청소<br>브랜드',CAT='입주청소, 이사청소',H1=e(f'{short} 입주청소, 이사청소')+'<br>핑크홈클린이 직접 해요',
+      ROBOTS=R,CANON=f'https://{host}/{slug}/',HDR=e(f'{short} 입주 이사청소'),MCLS='',BIG='',AREA1=e(short),CAT='입주청소',H1=e(f'{short} 입주청소, 이사청소')+'<br>핑크홈클린이 직접 해요',
       LEAD='창틀, 샷시 레일, 수납장 안쪽, 욕실 배수구까지',AREA=e(area),PC=pc(slug=slug,label=label,short=short)))
     urls.append(slug+'/')
 if not noindex:
