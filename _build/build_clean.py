@@ -41,7 +41,7 @@ for slug,label,sido,gu,gshort in rows:
     full=f'{gu} {label}' if (sub and gu and gu!=label) else short
     e=html.escape
     page(slug,dict(TITLE=e(f'{full} 입주청소 이사청소 | 핑크홈클린'),DESC=e(f'{full} 입주청소, 이사청소, 거주청소 핑크홈클린. 창틀, 샷시 레일, 수납장 안쪽까지 직접 청소합니다. 평수와 일정에 맞춰 무료 견적.'),
-      ROBOTS=R,CANON=f'https://{host}/{slug}/',HDR=e(f'{short} 입주 이사청소'),MCLS='',BIG='',AREA1=e(short),CAT='입주청소',H1=e(short)+' <span class="nw"><span class="h1c">입주청소</span>,</span><br><span class="nw">고객님 일정에 맞춰</span> <span class="nw">꼼꼼하게 청소해요.</span>',
+      ROBOTS=R,CANON=f'https://{host}/{slug}/',HDR=e(f'{short} 입주 이사청소'),MCLS=(' xlong' if len(short)>=9 else (' long' if len(short)>=7 else (' mid' if len(short)>=5 else ''))),BIG='',AREA1=e(short),CAT='입주청소',H1=e(short)+' <span class="nw"><span class="h1c">입주청소</span>,</span><br><span class="nw">고객님 일정에 맞춰</span> <span class="nw">꼼꼼하게 청소해요.</span>',
       LEAD='창틀, 샷시 레일, 수납장 안쪽, 욕실 배수구까지',AREA=e(area),PC=pc(slug=slug,label=label,short=short)))
     urls.append(slug+'/')
 if not noindex:
