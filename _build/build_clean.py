@@ -17,6 +17,9 @@ CATS={'ipju':('입주청소','입주청소,<br>새 집 그대로<br>깨끗하게
  'geoju':('거주청소','거주청소,<br>사는 그대로<br>대청소','미뤄둔 대청소,<br>거주청소는 핑크홈클린','주방 기름때, 욕실 물때, 창틀 먼지까지')}
 SVC={'ipju':'입주청소','sinchuk':'입주청소','isa':'이사청소','geoju':'거주청소'}
 def page(path,v):
+    import html as _h
+    _a=_h.unescape(v.get('AREA1',''))
+    v.setdefault('BADGE',(v['AREA1']+' 할인 적용 지역') if 0<len(_a)<=4 and _a!='우리 동네' else '할인 적용 지역')
     s=tpl
     for k,val in v.items(): s=s.replace('{{'+k+'}}',val)
     s=s.replace('{{VERIFY}}',VERIFY)
