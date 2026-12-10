@@ -75,6 +75,7 @@ def svc_static(s,k,label,lead):
     s=s.replace('<button type="button" class="chip" aria-pressed="true">입주청소</button>','<button type="button" class="chip" aria-pressed="false">입주청소</button>',1)
     s=s.replace('<button type="button" class="chip" aria-pressed="false">'+label+'</button>','<button type="button" class="chip" aria-pressed="true">'+label+'</button>',1)
     return s
+BIZK=('junggong','office','shop','factory','night')
 def page(path,v):
     import html as _h
     _a=_h.unescape(v.get('AREA1',''))
@@ -84,6 +85,7 @@ def page(path,v):
         if not k.startswith('_'): s=s.replace('{{'+k+'}}',val)
     s=s.replace('{{VERIFY}}',VERIFY)
     s=s.replace('{{CSSV}}',CSSV).replace('{{JSV}}',JSV)
+    s=s.replace('{{HKIND}}','청소' if v.get('_K') in BIZK or v.get('_HK')=='청소' else '홈클린')
     if v.get('_K'): s=svc_static(s,v['_K'],v['_L'],v['_LEAD'])
     assert '{{' not in s, path
     d=f'{repo}/{path}' if path else repo
@@ -96,6 +98,7 @@ page('',dict(TITLE='입주청소 이사청소 거주청소 | 핑크홈클린',DE
 urls.append('')
 for k,(t,big,h1,lead) in CATS.items():
     _x=dict(_K=k,_L=t,_LEAD=lead) if k in NEW else {}
+    if k in BIZK: _x['_HK']='청소'
     _d=f'{t} 핑크홈클린. {lead} 현장에 맞춰 직접 방문합니다. 상담과 견적은 무료입니다.' if k in NEW else f'{t} 전문 핑크홈클린. {lead} 직접 청소합니다. 평수와 일정에 맞춰 무료 견적.'
     page(k,dict(**_x,TITLE=f'{t} | 핑크홈클린',DESC=_d,ROBOTS=R,CANON=f'https://{host}/{k}/',HDR=t,MCLS=f' s-{k}',BIG='',AREA1='우리 동네',CAT=SVC[k],H1='<span class="nw">'+SVC[k]+',</span><br><span class="nw">고객님 일정에 맞춰</span> <span class="nw">꼼꼼하게 '+('진행해요' if k in NEW else '청소해요')+'.</span>',LEAD=lead,AREA='',PC=pc(slug='',label='',short='',cat=k)))
     urls.append(k+'/')
