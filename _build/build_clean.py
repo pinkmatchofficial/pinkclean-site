@@ -150,6 +150,76 @@ for k,(t,lead) in NEW.items():
           H1=e(short)+f' <span class="nw"><span class="h1c">{t}</span>,</span><br><span class="nw">고객님 일정에 맞춰</span> <span class="nw">꼼꼼하게 진행해요.</span>',
           LEAD=e(lead),AREA=e(area),PC=pc(slug=slug,label=label,short=short,cat=k)))
         urls.append(f'{k}/{slug}/')
+# 아파트 단지 페이지: /apt/{id}/ (광고 랜딩 전용 · 검색엔진 노출 안 함 · 사이트맵 제외)
+import csv as _csv,re as _re2
+APT_EX=_re2.compile(r'청년안심|LH|매입|가로주택|도시형|고령자|국민임대|영구임대|행복주택|통합공공임대|정비사업|재건축사업|민간임대|공동주택 신축|숙박시설|신혼희망타운|공공임대|도전숙|외 \d|외\d')
+GEN=_re2.compile(r'^(주공|현대|한신|삼성|우성|대림|럭키|한양|동아|극동|신동아|벽산|쌍용|부영|휴먼시아|한라|신안|대우|금호|롯데|삼익|미성|진흥|동신|주공아파트|아파트|e편한세상|푸르지오|래미안|자이|힐스테이트|아이파크|롯데캐슬|더샵|센트레빌|하늘채|풍림|코오롱|두산|한일|건영|우방|청구|동보|라인|경남|태영|세영|화성|현진)?\d*(차|단지)?$')
+def aname(n):
+    n=_re2.sub(r'\([^)]*\)','',n); n=_re2.sub(r'\s+',' ',n).strip().strip(',')
+    return n
+SGG={(r[2],r[3]):r[0] for r in rows if '/' not in r[0]}
+def sgg_slug(sido,sgg):
+    for k in (sgg, sgg.split(' ')[0], sgg.replace('시',' ').split(' ')[0]+'시'):
+        if (sido,k) in SGG: return SGG[(sido,k)]
+    for (a,b),v in SGG.items():
+        if a==sido and (b.startswith(sgg[:2]) or sgg.startswith(b[:2])): return v
+    return ''
+def sido_of(addr):
+    m={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','경상북도':'경북','경상남도':'경남'}
+    return m.get(addr.split(' ')[0],'')
+APTS=[]
+for r in _csv.DictReader(open(f'{B}/apt_new.csv',encoding='utf-8-sig')):
+    nm=r['아파트명']; n=int(r['세대수'] or 0)
+    if APT_EX.search(nm) or n<150: continue
+    a=r['주소'].split(' '); sido=r['지역']; sgg=a[1] if len(a)>1 else ''
+    if len(a)>2 and a[2].endswith('구') and sgg.endswith('시'): sgg=sgg+' '+a[2]
+    dong=[x for x in a[1:5] if x.endswith(('동','읍','면','가'))][:1]
+    ym=r['입주예정월']; y,mo=ym.split('-'); when=f'{y}년 {int(mo)}월 예정' if mo!='00' else f'{y}년 예정'
+    APTS.append(dict(kind='new',name=aname(nm),sido=sido,sgg=sgg,dong=dong[0] if dong else '',n=n,when=when,key=nm+r['주소']))
+for r in _csv.DictReader(open(f'{B}/apt_big.csv',encoding='utf-8-sig')):
+    nm=aname(r['단지명']); n=int(r['세대수'] or 0)
+    if GEN.match(nm.replace(' ','')) or len(nm)<=3: nm=f"{r['읍면동']} {nm}"
+    y=(r.get('사용승인일') or '')[:4]
+    APTS.append(dict(kind='big',name=nm,sido=r['시도'],sgg=r['시군구'],dong=r['읍면동'],n=n,when=(f'{y}년' if y else ''),key=r['단지명']+r['주소']))
+APT_IDX=[]
+def apt_block(a):
+    e=html.escape; place=' '.join(x for x in (a['sido'],a['sgg'],a['dong']) if x)
+    facts=f'<li><span>단지</span><b>{e(a["name"])}</b></li><li><span>위치</span><b>{e(place)}</b></li><li><span>규모</span><b>{a["n"]:,}세대</b></li>'+(f'<li><span>{"입주" if a["kind"]=="new" else "준공"}</span><b>{e(a["when"])}</b></li>' if a['when'] else '')
+    if a['kind']=='new':
+        tips=['입주 지정 기간 첫 1~2주는 청소 예약이 몰려요. 입주 날짜가 나오면 청소 날짜부터 잡아두세요.',
+              '사전점검 때 하자 접수를 먼저 마치고 청소하면, 보수 후 다시 할 일이 줄어요.',
+              '줄눈, 탄성코트, 새집증후군 시공도 같은 날 함께 상담해 드려요.']
+        h='새 아파트 입주 전에 챙길 것'
+    else:
+        tips=['이사가 몰리는 월말과 주말은 예약이 빨리 차요. 날짜가 정해지면 미리 말씀해 주세요.',
+              '엘리베이터 사용 예약은 관리사무소에 미리 확인해 두시면 작업이 빨라요.',
+              '나가는 집 원상복구 청소와 들어갈 집 청소, 같은 날 함께 상담해 드려요.']
+        h='이사 전후로 챙길 것'
+    return ('<section class="card aptinfo" aria-labelledby="aptT">\n    <h2 id="aptT">단지 안내</h2>\n'
+            '    <ul class="aptf">'+facts+'</ul>\n    <h3>'+h+'</h3>\n    <ul class="aptt">'+''.join('<li>'+e(t)+'</li>' for t in tips)+'</ul>\n  </section>\n\n  ')
+seen=set()
+for a in APTS:
+    aid=hashlib.sha1(a['key'].encode()).hexdigest()[:8]
+    if aid in seen: continue
+    seen.add(aid)
+    e=html.escape; nm=a['name']; svc='입주청소' if a['kind']=='new' else '이사청소'
+    sg=a['sgg'].split(' ')[0]; sgs=sg[:-1] if len(sg)>2 and sg.endswith(('시','군','구')) else sg
+    area=' '.join(x for x in (a['sido'],a['sgg'],a['dong']) if x)
+    h1=''.join('<span class="nw">'+e(w)+'</span> ' for w in nm.split(' '))+'<span class="nw"><span class="h1c">'+svc+'</span>,</span><br><span class="nw">입주 일정에 맞춰</span> <span class="nw">꼼꼼하게 청소해요.</span>' if a['kind']=='new' else \
+       ''.join('<span class="nw">'+e(w)+'</span> ' for w in nm.split(' '))+'<span class="nw"><span class="h1c">'+svc+'</span>,</span><br><span class="nw">이사 날짜에 맞춰</span> <span class="nw">꼼꼼하게 청소해요.</span>'
+    lead='공사 분진, 실리콘 자국, 스티커 자국까지' if a['kind']=='new' else '원상복구 청소부터 들어갈 집 정리까지'
+    v=dict(TITLE=e(f'{nm} {svc} | 핑크홈클린'),DESC=e(f'{nm}({area}) {svc}, 입주청소, 이사청소 핑크홈클린. {lead} 직접 청소합니다. 일정과 평수에 맞춰 무료 견적.'),
+      ROBOTS='<meta name="robots" content="noindex">\n',CANON=f'https://{host}/apt/{aid}/',HDR=e(f'{nm} {svc}' if len(nm)<=10 else f'아파트 {svc}'),MCLS=' s-'+('sinchuk' if a['kind']=='new' else 'isa')+(' xlong' if len(sgs)>=9 else (' long' if len(sgs)>=7 else (' mid' if len(sgs)>=5 else ''))),
+      BIG='',AREA1=e(sgs),CAT=svc,H1=h1,LEAD=lead,AREA=e(area),PC=pc(slug='apt/'+aid,label=nm.replace(' ',''),short=nm,fixed=1))
+    path=f'apt/{aid}'
+    page(path,v)
+    f=f'{repo}/{path}/index.html'; t=open(f).read()
+    t=t.replace('<section class="sec" aria-labelledby="svcT">',apt_block(a)+'<section class="sec" aria-labelledby="svcT">',1)
+    if a['kind']=='big': t=t.replace('<button type="button" class="chip" aria-pressed="true">입주청소</button>','<button type="button" class="chip" aria-pressed="false">입주청소</button>',1).replace('<button type="button" class="chip" aria-pressed="false">이사청소</button>','<button type="button" class="chip" aria-pressed="true">이사청소</button>',1)
+    open(f,'w').write(t)
+    APT_IDX.append([aid,a['kind'],nm,a['sido'],a['sgg'],a['dong'],a['n'],a['when'],sgg_slug(a['sido'],sg)])
+open(f'{repo}/apt/index.csv','w',encoding='utf-8-sig').write('id,구분,단지명,시도,시군구,읍면동,세대수,시기,지역페이지\n'+''.join(','.join(str(x).replace(',',' ') for x in r)+'\n' for r in APT_IDX))
+print('apt pages',len(APT_IDX))
 if not noindex:
     open(f'{repo}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://{host}/{u}</loc></url>' for u in urls)+'</urlset>')
     open(f'{repo}/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: https://{host}/sitemap.xml\n')
