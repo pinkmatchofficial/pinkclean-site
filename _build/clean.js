@@ -52,7 +52,7 @@
     ['yupum', '유품정리', /유품/, '유품정리', '유품 분류, 정리, 폐기물 처리, 마무리 청소까지'],
     ['trash', '쓰레기집청소', /쓰레기|저장강박|특수청소|고독사/, '쓰레기집청소', '쌓인 짐과 쓰레기 반출, 분리 배출, 마무리 청소까지'],
     ['jul', '줄눈시공', /줄눈/, '줄눈시공', '욕실, 현관, 베란다 바닥과 벽 타일 줄눈까지'],
-    ['saejib', '새집증후군', /새집증후군|새집냄새|베이크아웃|피톤치드/, '새집증후군 시공', '새 가구, 벽지, 바닥재에서 나오는 냄새와 유해물질까지'],
+    ['saejib', '새집증후군', /새집증후군|새집냄새|베이크아웃|피톤치드/, '새집증후군 시공', '열풍기로 새집 냄새와 유해물질을 빼내요'],
     ['tansung', '탄성코트', /탄성/, '탄성코트', '베란다, 다용도실 벽 결로와 곰팡이를 막는 코팅까지'],
     ['aircon', '에어컨청소', /에어컨/, '에어컨청소', '벽걸이, 스탠드, 천장형까지 분해해서 속까지'],
     ['factory', '공장청소', /공장|창고|물류센터/, '공장청소', '작업장 바닥 기름때, 창고 먼지, 사무동까지'],
@@ -94,6 +94,20 @@
     if (!v) return;
     var q = function (s) { return document.querySelector(s); };
     if (v.chk && $('chkT')) $('chkT').textContent = v.chk;
+    // 업종에 안 맞는 공통 문구 정리 (배지 · 장비 · 상태 확인 · 다시 작업 · 진행 단계 · 접수 항목 이름)
+    if (v.badge) { var bw = q('.bd .w'); if (bw) bw.textContent = v.badge; var b1 = q('.badges .b1'), b2 = q('.badges .b2'); if (b1) b1.textContent = v.badge; if (b2) b2.textContent = '무료 견적'; }
+    var wd0 = document.querySelectorAll('.why > div');
+    var setw = function (d, p) { if (d && p) { d.querySelector('b').textContent = p[0]; d.querySelector('span').textContent = p[1]; } };
+    if (v.gear) setw(wd0[3], v.gear);
+    if (v.spot) {
+      setw(wd0[4], ['작업 전 상태 확인', '시작 전에 현장 상태를 함께 확인하고, 끝나면 같이 둘러봐요.']);
+      setw(wd0[5], v.redo || ['미흡하면 다시', '검수 때 아쉬운 곳이 보이면 그 자리에서 다시 작업해요.']);
+      [].forEach.call(document.querySelectorAll('.vs td'), function (t) { if (t.textContent === '청소 범위') t.textContent = '작업 범위'; });
+      var sl = $('svcLabel'); if (sl && sl.firstChild) sl.firstChild.nodeValue = '서비스 종류 ';
+      var dl = $('fDate') && $('fDate').parentNode.querySelector('span'); if (dl && dl.firstChild) dl.firstChild.nodeValue = '희망 날짜 ';
+    }
+    if (v.step3) { var s3 = q('.fb-row li:nth-child(3) b'); if (s3) s3.textContent = v.step3; }
+
     if (v.spot && ['junggong', 'jul', 'saejib'].indexOf(k) < 0) [].forEach.call(document.querySelectorAll('.reel, .reel-k'), function (x) { x.hidden = true; });
     if (v.spot) {
       var ul = q('ul.spot'); if (ul) ul.innerHTML = v.spot.map(function (t) { return '<li>' + t + '</li>'; }).join('');

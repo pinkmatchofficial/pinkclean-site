@@ -20,7 +20,7 @@ CATS={'ipju':('입주청소','입주청소,<br>새 집 그대로<br>깨끗하게
 SVC={'ipju':'입주청소','sinchuk':'입주청소','isa':'이사청소','geoju':'거주청소'}
 NEW={'junggong':('준공청소','공사 분진, 페인트, 실리콘 자국, 창틀 레일까지'),'office':('사무실청소','이전 전후 사무실, 학원, 병원 바닥과 창틀까지'),
  'shop':('상가청소','오픈 전, 폐업 후, 인테리어 공사 뒤 매장까지'),'factory':('공장청소','작업장 바닥 기름때, 창고 먼지, 사무동까지'),
- 'jul':('줄눈시공','욕실, 현관, 베란다 바닥과 벽 타일 줄눈까지'),'saejib':('새집증후군','새 가구, 벽지, 바닥재에서 나오는 냄새와 유해물질까지'),
+ 'jul':('줄눈시공','욕실, 현관, 베란다 바닥과 벽 타일 줄눈까지'),'saejib':('새집증후군','열풍기로 새집 냄새와 유해물질을 빼내요'),
  'tansung':('탄성코트','베란다, 다용도실 벽 결로와 곰팡이를 막는 코팅까지'),'aircon':('에어컨청소','벽걸이, 스탠드, 천장형까지 분해해서 속까지'),
  'trash':('쓰레기집청소','쌓인 짐과 쓰레기 반출, 분리 배출, 마무리 청소까지'),'yupum':('유품정리','유품 분류, 정리, 폐기물 처리, 마무리 청소까지'),
 'night':('야간청소','영업 끝난 뒤, 사람 없는 시간에 맞춰 진행해요'),'sameday':('당일청소','급한 일정도 가능한 날짜부터 먼저 확인해요')}
@@ -71,6 +71,30 @@ def svc_static(s,k,label,lead):
              '<span><b>'+label+'</b><span class="nw">'+_esc(lead)+'</span></span></a>')
         s=s.replace('<div class="svc">','<div class="svc">\n      '+hit,1)
         s=_re.sub(r'<a href="#form" data-svc="'+_re.escape(label)+r'"><b>[^<]*</b><span>[^<]*</span></a>','',s,count=1)
+    # 업종에 안 맞는 공통 문구 정리
+    if v.get('badge'):
+        s=s.replace('<span class="w">친환경 세제 사용</span>','<span class="w">'+_esc(v['badge'])+'</span>',1)
+        s=s.replace('<span class="b1">친환경 세제</span><span class="b2">전문 장비</span>','<span class="b1">'+_esc(v['badge'])+'</span><span class="b2">무료 견적</span>',1)
+    m=_re.search(r'<div class="why">(.*?)\n    </div>',s,_re.S)
+    if m:
+        divs=_re.findall(r'<div><i aria-hidden="true">.*?</span></div>',m.group(1),_re.S)
+        def setd2(d,p):
+            d=_re.sub(r'<b>[^<]*</b>','<b>'+_esc(p[0])+'</b>',d,count=1)
+            return _re.sub(r'<span>[^<]*</span></div>$','<span>'+_esc(p[1])+'</span></div>',d)
+        nd=list(divs)
+        if v.get('gear'): nd[3]=setd2(nd[3],v['gear'])
+        if v.get('spot'):
+            nd[4]=setd2(nd[4],['작업 전 상태 확인','시작 전에 현장 상태를 함께 확인하고, 끝나면 같이 둘러봐요.'])
+            nd[5]=setd2(nd[5],v.get('redo') or ['미흡하면 다시','검수 때 아쉬운 곳이 보이면 그 자리에서 다시 작업해요.'])
+        inner=m.group(1)
+        for a,c in zip(divs,nd): inner=inner.replace(a,c,1)
+        s=s[:m.start(1)]+inner+s[m.end(1):]
+    if v.get('spot'):
+        s=s.replace('<tr><td>청소 범위</td>','<tr><td>작업 범위</td>',1)
+        s=s.replace('<span class="hint" id="svcLabel">청소 종류 ','<span class="hint" id="svcLabel">서비스 종류 ',1)
+        s=s.replace('<label><span>희망 청소일 ','<label><span>희망 날짜 ',1)
+    if v.get('step3'):
+        s=s.replace('<b>청소 진행</b><span class="tag">날짜는','<b>'+_esc(v['step3'])+'</b><span class="tag">날짜는',1)
     # 접수 폼 기본 선택
     s=s.replace('<button type="button" class="chip" aria-pressed="true">입주청소</button>','<button type="button" class="chip" aria-pressed="false">입주청소</button>',1)
     s=s.replace('<button type="button" class="chip" aria-pressed="false">'+label+'</button>','<button type="button" class="chip" aria-pressed="true">'+label+'</button>',1)
