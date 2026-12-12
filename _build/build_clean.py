@@ -104,12 +104,15 @@ def page(path,v):
     import html as _h
     _a=_h.unescape(v.get('AREA1',''))
     v.setdefault('BADGE',(v['AREA1']+' 할인 적용 지역') if 0<len(_a)<=4 and _a!='우리 동네' else '할인 적용 지역')
+    kind=v.get('_HKND') or '홈클린'
+    kl=len(kind)
+    if kl>=5: v['MCLS']=v.get('MCLS','')+(' k6' if kl>=6 else ' k5')
     s=tpl
     for k,val in v.items():
         if not k.startswith('_'): s=s.replace('{{'+k+'}}',val)
     s=s.replace('{{VERIFY}}',VERIFY)
     s=s.replace('{{CSSV}}',CSSV).replace('{{JSV}}',JSV)
-    s=s.replace('{{HKIND}}','청소' if v.get('_K') in BIZK or v.get('_HK')=='청소' else '홈클린')
+    s=s.replace('{{HKIND}}',kind)
     if v.get('_K'): s=svc_static(s,v['_K'],v['_L'],v['_LEAD'])
     assert '{{' not in s, path
     d=f'{repo}/{path}' if path else repo
@@ -122,7 +125,7 @@ page('',dict(TITLE='입주청소 이사청소 거주청소 | 핑크홈클린',DE
 urls.append('')
 for k,(t,big,h1,lead) in CATS.items():
     _x=dict(_K=k,_L=t,_LEAD=lead) if k in NEW else {}
-    if k in BIZK: _x['_HK']='청소'
+    _x['_HKND']=SVC[k]
     _d=f'{t} 핑크홈클린. {lead} 현장에 맞춰 직접 방문합니다. 상담과 견적은 무료입니다.' if k in NEW else f'{t} 전문 핑크홈클린. {lead} 직접 청소합니다. 평수와 일정에 맞춰 무료 견적.'
     page(k,dict(**_x,TITLE=f'{t} | 핑크홈클린',DESC=_d,ROBOTS=R,CANON=f'https://{host}/{k}/',HDR=t,MCLS=f' s-{k}',BIG='',AREA1='우리 동네',CAT=SVC[k],H1='<span class="nw">'+SVC[k]+',</span><br><span class="nw">고객님 일정에 맞춰</span> <span class="nw">꼼꼼하게 '+('진행해요' if k in NEW else '청소해요')+'.</span>',LEAD=lead,AREA='',PC=pc(slug='',label='',short='',cat=k)))
     urls.append(k+'/')
@@ -145,7 +148,7 @@ for k,(t,lead) in NEW.items():
         short=gshort if label!=sido else sido
         area=f'{sido} {gshort}' if label!=sido else sido
         e=html.escape
-        page(f'{k}/{slug}',dict(_K=k,_L=t,_LEAD=lead,TITLE=e(f'{short} {t} | 핑크홈클린'),DESC=e(f'{short} {t} 핑크홈클린. {lead} 현장에 맞춰 직접 방문합니다. 상담과 견적은 무료입니다.'),
+        page(f'{k}/{slug}',dict(_K=k,_L=t,_LEAD=lead,_HKND=t,TITLE=e(f'{short} {t} | 핑크홈클린'),DESC=e(f'{short} {t} 핑크홈클린. {lead} 현장에 맞춰 직접 방문합니다. 상담과 견적은 무료입니다.'),
           ROBOTS=R,CANON=f'https://{host}/{k}/{slug}/',HDR=e(f'{short} {t}'),MCLS=f' s-{k}'+(' xlong' if len(short)>=9 else (' long' if len(short)>=7 else (' mid' if len(short)>=5 else ''))),BIG='',AREA1=e(short),CAT=t,
           H1=e(short)+f' <span class="nw"><span class="h1c">{t}</span>,</span><br><span class="nw">고객님 일정에 맞춰</span> <span class="nw">꼼꼼하게 진행해요.</span>',
           LEAD=e(lead),AREA=e(area),PC=pc(slug=slug,label=label,short=short,cat=k)))
@@ -210,7 +213,7 @@ for a in APTS:
     lead='공사 분진, 실리콘 자국, 스티커 자국까지' if a['kind']=='new' else '원상복구 청소부터 들어갈 집 정리까지'
     v=dict(TITLE=e(f'{nm} {svc} | 핑크홈클린'),DESC=e(f'{nm}({area}) {svc}, 입주청소, 이사청소 핑크홈클린. {lead} 직접 청소합니다. 일정과 평수에 맞춰 무료 견적.'),
       ROBOTS='<meta name="robots" content="noindex">\n',CANON=f'https://{host}/apt/{aid}/',HDR=e(f'{nm} {svc}' if len(nm)<=10 else f'아파트 {svc}'),MCLS=' s-'+('sinchuk' if a['kind']=='new' else 'isa')+(' xlong' if len(sgs)>=9 else (' long' if len(sgs)>=7 else (' mid' if len(sgs)>=5 else ''))),
-      BIG='',AREA1=e(sgs),CAT=svc,H1=h1,LEAD=lead,AREA=e(area),PC=pc(slug='apt/'+aid,label=nm.replace(' ',''),short=nm,fixed=1))
+      _HKND=svc,BIG='',AREA1=e(sgs),CAT=svc,H1=h1,LEAD=lead,AREA=e(area),PC=pc(slug='apt/'+aid,label=nm.replace(' ',''),short=nm,fixed=1))
     path=f'apt/{aid}'
     page(path,v)
     f=f'{repo}/{path}/index.html'; t=open(f).read()
