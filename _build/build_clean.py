@@ -100,6 +100,8 @@ def svc_static(s,k,label,lead):
     s=s.replace('<button type="button" class="chip" aria-pressed="false">'+label+'</button>','<button type="button" class="chip" aria-pressed="true">'+label+'</button>',1)
     return s
 BIZK=('junggong','office','shop','factory','night')
+import re as _re0
+HEROV=dict(_re0.findall(r'\.mcard\.cl\.s-([a-z]+)\{[^}]*url\(/static/svc_\1\.webp\?v=(\d+)\)',open(f'{B}/clean.css').read()))
 def page(path,v):
     import html as _h
     _a=_h.unescape(v.get('AREA1',''))
@@ -113,6 +115,9 @@ def page(path,v):
     s=s.replace('{{VERIFY}}',VERIFY)
     s=s.replace('{{CSSV}}',CSSV).replace('{{JSV}}',JSV)
     s=s.replace('{{HKIND}}',kind)
+    _m=_re.search(r' s-([a-z]+)',v.get('MCLS',''))
+    if _m and _m.group(1) in HEROV:
+        s=s.replace('<link rel="preload" as="image" href="/static/hero_clean.webp?v=1" fetchpriority="high">','<link rel="preload" as="image" href="/static/svc_'+_m.group(1)+'.webp?v='+HEROV[_m.group(1)]+'" fetchpriority="high">',1)
     if v.get('_K'): s=svc_static(s,v['_K'],v['_L'],v['_LEAD'])
     assert '{{' not in s, path
     d=f'{repo}/{path}' if path else repo
@@ -173,7 +178,7 @@ def sido_of(addr):
 APTS=[]
 for r in _csv.DictReader(open(f'{B}/apt_new.csv',encoding='utf-8-sig')):
     nm=r['아파트명']; n=int(r['세대수'] or 0)
-    if APT_EX.search(nm) or n<150: continue
+    if APT_EX.search(nm) or n<150 or _re2.fullmatch(r'[가-힣]+(동|읍|면|리)(\(.*\))?',nm.strip()): continue
     a=r['주소'].split(' '); sido=r['지역']; sgg=a[1] if len(a)>1 else ''
     if len(a)>2 and a[2].endswith('구') and sgg.endswith('시'): sgg=sgg+' '+a[2]
     dong=[x for x in a[1:5] if x.endswith(('동','읍','면','가'))][:1]
@@ -185,6 +190,23 @@ for r in _csv.DictReader(open(f'{B}/apt_big.csv',encoding='utf-8-sig')):
     y=(r.get('사용승인일') or '')[:4]
     APTS.append(dict(kind='big',name=nm,sido=r['시도'],sgg=r['시군구'],dong=r['읍면동'],n=n,when=(f'{y}년' if y else ''),key=r['단지명']+r['주소']))
 APT_IDX=[]
+APT_BY={}
+for _a in APTS:
+    _a['aid']=hashlib.sha1(_a['key'].encode()).hexdigest()[:8]
+    APT_BY.setdefault((_a['sido'],_a['sgg'].replace(' ','')[:2]),[]).append(_a)
+def apt_links(a):
+    e=html.escape; sg=a['sgg'].split(' ')[0]
+    near=[x for x in APT_BY.get((a['sido'],a['sgg'].replace(' ','')[:2]),[]) if x['aid']!=a['aid']]
+    if len(sg)>4 and not sg.endswith(('시','군')): sg=sg[:2]  # '천안동남구' 같은 표기는 '천안'으로
+    near=sorted(near,key=lambda x:(x['kind']!=a['kind'],-x['n']))[:6]
+    rs=sgg_slug(a['sido'],sg)
+    out=''
+    if near:
+        out+='    <h3>'+e(sg)+' 다른 단지</h3>\n    <ul class="aptn">'+''.join('<li><a href="/apt/'+x['aid']+'/">'+e(x['name'])+'</a></li>' for x in near)+'</ul>\n'
+    svc=[('/'+rs+'/',e(sg)+' 입주 이사청소')] if rs else []
+    svc+=[('/jul/','줄눈시공'),('/tansung/','탄성코트'),('/saejib/','새집증후군')] if a['kind']=='new' else [('/isa/','이사청소'),('/geoju/','거주청소'),('/aircon/','에어컨청소')]
+    out+='    <h3>함께 많이 찾는 서비스</h3>\n    <ul class="aptn">'+''.join('<li><a href="'+u+'">'+t+'</a></li>' for u,t in svc)+'</ul>\n'
+    return out
 def apt_block(a):
     e=html.escape; place=' '.join(x for x in (a['sido'],a['sgg'],a['dong']) if x)
     facts=f'<li><span>단지</span><b>{e(a["name"])}</b></li><li><span>위치</span><b>{e(place)}</b></li><li><span>규모</span><b>{a["n"]:,}세대</b></li>'+(f'<li><span>{"입주" if a["kind"]=="new" else "준공"}</span><b>{e(a["when"])}</b></li>' if a['when'] else '')
@@ -199,7 +221,7 @@ def apt_block(a):
               '나가는 집 원상복구 청소와 들어갈 집 청소, 같은 날 함께 상담해 드려요.']
         h='이사 전후로 챙길 것'
     return ('<section class="card aptinfo" aria-labelledby="aptT">\n    <h2 id="aptT">단지 안내</h2>\n'
-            '    <ul class="aptf">'+facts+'</ul>\n    <h3>'+h+'</h3>\n    <ul class="aptt">'+''.join('<li>'+e(t)+'</li>' for t in tips)+'</ul>\n  </section>\n\n  ')
+            '    <ul class="aptf">'+facts+'</ul>\n    <h3>'+h+'</h3>\n    <ul class="aptt">'+''.join('<li>'+e(t)+'</li>' for t in tips)+'</ul>\n'+apt_links(a)+'  </section>\n\n  ')
 seen=set()
 for a in APTS:
     aid=hashlib.sha1(a['key'].encode()).hexdigest()[:8]
