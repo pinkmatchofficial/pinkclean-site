@@ -74,7 +74,7 @@ def svc_static(s,k,label,lead):
     # 업종에 안 맞는 공통 문구 정리
     if v.get('badge'):
         s=s.replace('<span class="w">친환경 세제 사용</span>','<span class="w">'+_esc(v['badge'])+'</span>',1)
-        s=s.replace('<span class="b1">친환경 세제</span><span class="b2">전문 장비</span>','<span class="b1">'+_esc(v['badge'])+'</span><span class="b2">무료 견적</span>',1)
+        s=s.replace('<span class="b1">친환경 세제</span>','<span class="b1">'+_esc(v['badge'])+'</span>',1)
     m=_re.search(r'<div class="why">(.*?)\n    </div>',s,_re.S)
     if m:
         divs=_re.findall(r'<div><i aria-hidden="true">.*?</span></div>',m.group(1),_re.S)
