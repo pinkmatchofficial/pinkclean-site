@@ -126,7 +126,7 @@
     }
     if (v.size) {
       PYL = v.size[0];
-      var pl = $('pyLabel'); if (pl) pl.innerHTML = v.size[0] + ' <span class="opt">(선택)</span>';
+      var pl = $('pyLabel'); if (pl) pl.textContent = v.size[0];
       var pc = $('pyChips'); if (pc) pc.innerHTML = v.size[1].map(function (t) { return '<button type="button" class="chip" aria-pressed="false">' + t + '</button>'; }).join('');
     }
     if (v.faq) {
@@ -213,6 +213,8 @@
     var p = $('fPhone').value.replace(/\D/g, '');
     var area = $('fArea').value.trim().split(/\s+/).filter(Boolean);
     if (area.length < 2) { err('청소 지역을 시, 구까지 적어주세요'); return; }
+    if (!pick('pyChips')) { err(PYL + ' 항목을 골라주세요'); return; }
+    if (!$('fDate').value) { err('희망 날짜를 골라주세요'); return; }
     if (!/^01\d{8,9}$/.test(p)) { err('휴대폰 번호를 확인해주세요'); return; }
     if (!$('fAgree').checked) { err('개인정보 동의에 체크해주세요'); return; }
     err(''); busy = true; $('submitBtn').disabled = true;
