@@ -102,6 +102,8 @@ def svc_static(s,k,label,lead):
 BIZK=('junggong','office','shop','factory','night')
 import re as _re0
 HEROV=dict(_re0.findall(r'\.mcard\.cl\.s-([a-z]+)\{[^}]*url\(/static/svc_\1\.webp\?v=(\d+)\)',open(f'{B}/clean.css').read()))
+import sys as _s0; _s0.path.insert(0,B)
+from clean_ld import inject as _inject_ld
 def page(path,v):
     import html as _h
     _a=_h.unescape(v.get('AREA1',''))
@@ -121,6 +123,7 @@ def page(path,v):
     if v.get('_K'): s=svc_static(s,v['_K'],v['_L'],v['_LEAD'])
     assert '{{' not in s, path
     d=f'{repo}/{path}' if path else repo
+    if not noindex: s=_inject_ld(s,host)  # AI·검색엔진용 구조화 데이터 (화면에는 안 보임)
     os.makedirs(d,exist_ok=True); open(f'{d}/index.html','w').write(s)
 R='<meta name="robots" content="noindex">\n' if noindex else ''
 def pc(**k): return json.dumps(k,ensure_ascii=False)
