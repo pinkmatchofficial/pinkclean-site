@@ -104,6 +104,27 @@ import re as _re0
 HEROV=dict(_re0.findall(r'\.mcard\.cl\.s-([a-z]+)\{[^}]*url\(/static/svc_\1\.webp\?v=(\d+)\)',open(f'{B}/clean.css').read()))
 import sys as _s0; _s0.path.insert(0,B)
 from clean_ld import inject as _inject_ld
+ROBOTS_TXT='''# AI 검색·답변 서비스 수집 허용
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: Googlebot
+User-agent: Yeti
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://{host}/sitemap.xml
+'''
 def page(path,v):
     import html as _h
     _a=_h.unescape(v.get('AREA1',''))
@@ -249,8 +270,10 @@ for a in APTS:
 open(f'{repo}/apt/index.csv','w',encoding='utf-8-sig').write('id,구분,단지명,시도,시군구,읍면동,세대수,시기,지역페이지\n'+''.join(','.join(str(x).replace(',',' ') for x in r)+'\n' for r in APT_IDX))
 print('apt pages',len(APT_IDX))
 if not noindex:
+    _gd=f'{repo}/guide'  # 안내 페이지(직접 만든 페이지)도 사이트맵에
+    if os.path.isdir(_gd): urls+=['guide/']+[f'guide/{x}/' for x in sorted(os.listdir(_gd)) if os.path.isfile(f'{_gd}/{x}/index.html')]
     open(f'{repo}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://{host}/{u}</loc></url>' for u in urls)+'</urlset>')
-    open(f'{repo}/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: https://{host}/sitemap.xml\n')
+    open(f'{repo}/robots.txt','w').write(ROBOTS_TXT.format(host=host))
 else:
     open(f'{repo}/robots.txt','w').write('User-agent: *\nDisallow: /\n')
 print(host,len(urls),'pages',CSSV,JSV)
