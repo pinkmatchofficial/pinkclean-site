@@ -251,7 +251,7 @@
     var ic = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
     var MSG = OFF ? '지금은 상담 시간이 아니에요.<br><strong>남겨주시면</strong> ' + tom + '에 먼저 연락드릴게요 😊' : '편하게 <strong>문의</strong>해주세요!<br>친절하게 상담해드릴게요 😊';
     var CTA = OFF ? '누르면 상담 예약 화면으로 가요' : ic + '누르면 바로 전화 연결돼요';
-    el.innerHTML = '<a class="mp-body" href="' + (OFF ? '#form' : tel.getAttribute('href')) + '" aria-label="' + (OFF ? '상담 예약 남기기' : '전화 상담 연결') + '"><span class="mp-av" aria-hidden="true" style="background-image:url(/static/face_clean.jpg)"><i></i></span><span class="mp-txt"><span class="mp-top"><b>핑크홈클린 상담원</b><small>방금</small></span><span class="mp-msg">' + MSG + '</span><span class="mp-cta">' + CTA + '</span></span></a><button type="button" class="mp-x" aria-label="닫기">×</button>';
+    el.innerHTML = '<a class="mp-body" href="' + (OFF ? '#form' : tel.getAttribute('href')) + '" aria-label="' + (OFF ? '상담 예약 남기기' : '전화 상담 연결') + '"><span class="mp-av" aria-hidden="true" style="background-image:url(/static/face_clean.jpg)"><i></i></span><span class="mp-txt"><span class="mp-top"><b>핑크홈클린 상담원</b><small>방금</small></span><span class="mp-msgs"><span class="mp-msg">' + MSG + '</span></span><span class="mp-cta">' + CTA + '</span></span></a><button type="button" class="mp-x" aria-label="닫기">×</button>';
     document.body.appendChild(el);
     var body = el.querySelector('.mp-body');
     var done = function () { try { sessionStorage.setItem('pc_msgpop', '1'); } catch (e) {} };
@@ -263,6 +263,17 @@
       if (OFF) { e.preventDefault(); var t = $('formCard'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('show'); }
     });
     el.querySelector('.mp-x').addEventListener('click', function () { done(); el.classList.remove('show'); setTimeout(function () { el.hidden = true; }, 300); });
-    setTimeout(function () { el.hidden = false; requestAnimationFrame(function () { el.classList.add('show'); }); foldT = setTimeout(fold, 10000); }, 1500);
+    // 카테고리별로 '전문 분야 · 하지 않는 일'을 이어서 보여줌 (1.4초 간격)
+    var pth = location.pathname, h1c = document.querySelector('.h1c'), cat = h1c ? h1c.textContent.trim() : '';
+    var MORE = /^\/geoju\//.test(pth) || cat === '거주청소'
+      ? ['거주청소는 <strong>집 전체 대청소</strong>로 진행해요.', '<strong>부분청소 · 1시간 청소</strong>는 <span class="nw">하지 않아요 🙏</span>']
+      : /^\/isa\//.test(pth) || cat === '이사청소'
+        ? ['저희는 <strong>이사청소 전문</strong>이에요. <span class="nw">빈 집 전체를 꼼꼼하게 해드려요.</span>', '<strong>부분청소 · 후드청소만</strong>은 <span class="nw">하지 않아요 🙏</span>']
+        : ['저희는 <strong>입주청소 전문</strong>이에요. <span class="nw">집 전체를 꼼꼼하게 해드려요.</span>', '<strong>부분청소 · 후드청소만</strong>은 <span class="nw">하지 않아요 🙏</span>'];
+    var box = el.querySelector('.mp-msgs');
+    setTimeout(function () {
+      el.hidden = false; requestAnimationFrame(function () { el.classList.add('show'); }); foldT = setTimeout(fold, 10000);
+      MORE.forEach(function (t, i) { setTimeout(function () { var m = document.createElement('span'); m.className = 'mp-msg add'; m.innerHTML = t; box.appendChild(m); }, 1400 * (i + 1)); });
+    }, 1500);
   })();
 })();
